@@ -7,19 +7,47 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
 	integrations: [
 		starlight({
-			title: 'Docs with Tailwind',
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
+			title: 'DevTask~',
+			description:
+				'Local-first desktop developer scratchpad, encrypted Key Vault, code snippets, offline voice dictation, and todos — built with Tauri v2, React, and Rust.',
+			favicon: '/favicon.png',
+			logo: {
+				src: './src/assets/app-logo.png',
+				alt: 'DevTask~ Logo',
+			},
+			editLink: {
+				baseUrl: 'https://github.com/slickwit/dev-task-site/edit/main/',
+			},
+			social: [
+				{
+					icon: 'github',
+					label: 'GitHub',
+					href: 'https://github.com/slickwit/dev-task',
+				},
+			],
 			sidebar: [
 				{
-					label: 'Guides',
+					label: 'User Guide',
 					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
+						{ label: 'Getting Started', slug: 'guides/getting-started' },
+						{ label: 'Editor & Notes', slug: 'guides/editor-and-notes' },
+						{ label: 'Key Vault & Encryption', slug: 'guides/key-vault-and-encryption' },
+						{ label: 'Developer Tools & Voice', slug: 'guides/developer-tools' },
+						{ label: 'Shortcuts & Themes', slug: 'guides/shortcuts-and-themes' },
 					],
 				},
 				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
+					label: 'Contributing',
+					items: [
+						{ label: 'Development Setup', slug: 'contributing/setup' },
+						{ label: 'Architecture & IPC', slug: 'contributing/architecture' },
+					],
+				},
+				{
+					label: 'Releases',
+					items: [
+						{ label: 'Changelog & Downloads', slug: 'releases/changelog' },
+					],
 				},
 			],
 			customCss: ['./src/styles/global.css'],

@@ -1,0 +1,677 @@
+---
+import '../styles/landing.css';
+import appLogo from '../assets/app-logo.png';
+import {
+	fetchGithubProjectData,
+	GITHUB_RELEASES_URL,
+	GITHUB_REPO,
+	GITHUB_REPO_URL,
+} from '../lib/github';
+
+const project = await fetchGithubProjectData();
+const { downloads, contributors, stars, forks } = project;
+
+const features = [
+	{
+		badge: 'Workspace & Editor',
+		title: 'Auto-Saved Notes & Live HTML Preview',
+		description:
+			'Rich TipTap Markdown scratchpad with 24-language syntax highlighting, 1-click JSON formatting, / slash templates, #tags, Ctrl+K Command Palette, and a sandboxed side-by-side HTML/CSS/JS live preview.',
+	},
+	{
+		badge: 'Zero-Knowledge Security',
+		title: 'Encrypted Notes & Dedicated Key Vault',
+		description:
+			'Lock sensitive notes (Ctrl+Shift+L) or drop .pem, SSH keys, .env, and recovery folders into the standalone Key Vault window — encrypted on disk with native Rust Argon2id + AES-256-GCM and gated by Windows Hello / PIN or a custom password.',
+	},
+	{
+		badge: 'Offline AI Dictation',
+		title: 'Native Rust Whisper Voice Engine',
+		description:
+			'Sub-second real-time voice dictation powered by lock-free cpal audio capture + whisper.cpp (GGML q5_1) directly on your CPU/Metal GPU — completely offline, with optional OS-keyring Groq/OpenAI fallback.',
+	},
+	{
+		badge: 'Developer Utilities',
+		title: 'Snippets Vault, Diff Tool & Clipboard Ring',
+		description:
+			'Insert reusable snippets with {{variable:default}} prompts, compare JSON/text offline, inspect JWT/Base64/timestamps, and browse a 50-item Clipboard History Ring that automatically skips API keys & secrets.',
+	},
+	{
+		badge: 'Multi-Window Productivity',
+		title: 'Always-on-Top Todo Checklist Window',
+		description:
+			'Pop out a compact, frameless, always-on-top Todo window synced live with your main workspace — complete with progress bar, quick-add modal (Ctrl+Shift+T), and 1-click Clear Completed.',
+	},
+	{
+		badge: 'Instant Access & Themes',
+		title: 'System Tray, Global Hotkey & Custom Themes',
+		description:
+			'Summon or hide DevTask~ from any app with Ctrl+Shift+Space. Customize every shortcut and choose from 8 contrast-tuned presets or import/export custom JSON color themes.',
+	},
+];
+---
+
+<!doctype html>
+<html lang="en" class="dark scroll-smooth" data-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<title>DevTask~ — Local-First Developer Scratchpad, Encrypted Key Vault & Voice Workspace</title>
+		<meta
+			name="description"
+			content="Open-source Tauri v2 + Rust desktop app for developers: auto-saved Markdown notes, Argon2id + AES-256-GCM encrypted notes & Key Vault, offline Whisper voice dictation, code snippets, and todos."
+		/>
+		<script is:inline>
+			(() => {
+				const stored = localStorage.getItem('starlight-theme');
+				const prefersLight =
+					stored === 'light' ||
+					(!stored && window.matchMedia('(prefers-color-scheme: light)').matches && false);
+				const theme = prefersLight ? 'light' : 'dark';
+				document.documentElement.classList.toggle('dark', theme === 'dark');
+				document.documentElement.dataset.theme = theme;
+			})();
+		</script>
+	</head>
+
+	<body
+		class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-emerald-500/25 selection:text-emerald-400 dark:bg-[#090d16] dark:text-slate-100"
+	>
+		<!-- Ambient background glow -->
+		<div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+			<div
+				class="absolute -top-40 left-1/2 h-[520px] w-[860px] -translate-x-1/2 rounded-full bg-emerald-500/12 blur-[130px] dark:bg-emerald-500/15"
+			>
+			</div>
+			<div
+				class="absolute top-64 right-0 h-[360px] w-[480px] rounded-full bg-cyan-500/8 blur-[120px] dark:bg-cyan-500/10"
+			>
+			</div>
+		</div>
+
+		<!-- Sticky Navbar -->
+		<header
+			class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#090d16]/80"
+		>
+			<div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+				<div class="flex items-center gap-3">
+					<a href="/" class="flex items-center gap-2.5 font-bold tracking-tight">
+						<img src={appLogo.src} alt="DevTask~ Logo" class="h-8 w-8 rounded-lg" />
+						<span class="text-lg">DevTask~</span>
+					</a>
+					<a
+						href={downloads.releaseUrl}
+						data-gh-release-url
+						target="_blank"
+						rel="noopener noreferrer"
+						class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+					>
+						<span data-gh-version>v{downloads.version}</span>
+					</a>
+				</div>
+
+				<nav class="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex dark:text-slate-300">
+					<a href="#features" class="transition hover:text-emerald-600 dark:hover:text-emerald-400">Features</a>
+					<a href="#downloads" class="transition hover:text-emerald-600 dark:hover:text-emerald-400">Download</a>
+					<a
+						href="/guides/getting-started/"
+						class="transition hover:text-emerald-600 dark:hover:text-emerald-400">Guides</a
+					>
+					<a
+						href="/contributing/setup/"
+						class="transition hover:text-emerald-600 dark:hover:text-emerald-400">Contribute</a
+					>
+					<a href="#community" class="transition hover:text-emerald-600 dark:hover:text-emerald-400"
+						>Community</a
+					>
+				</nav>
+
+				<div class="flex items-center gap-2.5">
+					<a
+						href={GITHUB_REPO_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition hover:border-emerald-500/50 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-500/50 dark:hover:bg-slate-800"
+					>
+						<svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+							<path
+								d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.1.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+							></path>
+						</svg>
+						<span>Star</span>
+						<span
+							data-gh-stars
+							class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-emerald-300"
+						>
+							{stars}
+						</span>
+					</a>
+
+					<button
+						id="theme-toggle"
+						type="button"
+						aria-label="Toggle color theme"
+						class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+					>
+						<span class="hidden dark:inline">☀️</span>
+						<span class="inline dark:hidden">🌙</span>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<!-- Hero Section -->
+		<main>
+			<section class="mx-auto max-w-6xl px-4 pt-16 pb-14 text-center sm:px-6 sm:pt-24">
+				<div
+					class="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+				>
+					<span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+					<span>100% Open Source • Tauri v2 + Rust • Local-First & Offline</span>
+				</div>
+
+				<h1
+					class="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl sm:leading-[1.1] dark:text-white"
+				>
+					The developer scratchpad,
+					<span
+						class="bg-linear-to-r from-emerald-500 via-teal-400 to-cyan-400 bg-clip-text text-transparent"
+					>
+						encrypted key vault
+					</span>
+					&amp; voice workspace.
+				</h1>
+
+				<p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+					Stop losing code snippets, API notes, and recovery files across temporary tabs.
+					<strong>DevTask~</strong> auto-saves everything locally, protects secrets with native Rust
+					<strong>Argon2id + AES-256-GCM</strong> encryption, and transcribes voice offline.
+				</p>
+
+				<!-- Primary Actions -->
+				<div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+					<a
+						id="primary-download-btn"
+						href={downloads.winExe}
+						data-win-exe={downloads.winExe}
+						data-mac-arm={downloads.macArm64}
+						class="inline-flex items-center gap-2.5 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500"
+					>
+						<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"></path>
+						</svg>
+						<span id="primary-download-label">Download for Windows (.exe)</span>
+					</a>
+
+					<a
+						href="/guides/getting-started/"
+						class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+					>
+						<span>Read the Guide</span>
+						<span aria-hidden="true">→</span>
+					</a>
+
+					<a
+						href="#downloads"
+						class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-500 underline-offset-4 hover:text-slate-800 hover:underline dark:text-slate-400 dark:hover:text-slate-200"
+					>
+						All platforms (.exe, .msi, .dmg)
+					</a>
+				</div>
+
+				<!-- App Screenshot Frame -->
+				<div class="mx-auto mt-14 max-w-5xl">
+					<div
+						class="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-900/95 p-2 shadow-2xl shadow-emerald-950/20 dark:border-slate-800"
+					>
+						<img
+							src="/example.png"
+							alt="DevTask~ Desktop Workspace Preview"
+							class="w-full rounded-xl border border-slate-800/80"
+							loading="eager"
+						/>
+					</div>
+				</div>
+			</section>
+
+			<!-- Features Grid -->
+			<section id="features" class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+				<div class="mx-auto max-w-2xl text-center">
+					<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Built for daily developer flow</h2>
+					<p class="mt-3 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+						Native Rust performance (~15 MB installer) with zero cloud account required.
+					</p>
+				</div>
+
+				<div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+					{
+						features.map((feat) => (
+							<div class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-xs transition hover:border-emerald-500/50 hover:shadow-md dark:border-slate-800/90 dark:bg-slate-900/55 dark:hover:border-emerald-500/40">
+								<div>
+									<span class="inline-block rounded-md bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+										{feat.badge}
+									</span>
+									<h3 class="mt-3.5 text-lg font-bold text-slate-900 dark:text-white">{feat.title}</h3>
+									<p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+										{feat.description}
+									</p>
+								</div>
+							</div>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- Downloads Section -->
+			<section
+				id="downloads"
+				class="border-y border-slate-200/80 bg-slate-100/60 py-20 dark:border-slate-800/80 dark:bg-slate-900/35"
+			>
+				<div class="mx-auto max-w-5xl px-4 sm:px-6">
+					<div class="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
+						<div>
+							<h2 class="text-3xl font-bold tracking-tight">Download DevTask~</h2>
+							<p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+								Latest release:
+								<strong class="text-emerald-600 dark:text-emerald-400" data-gh-version>
+									v{downloads.version}
+								</strong>
+								• Free &amp; Open Source
+							</p>
+						</div>
+						<a
+							href={GITHUB_RELEASES_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+						>
+							<span>All GitHub Releases &amp; Checksums</span>
+							<span aria-hidden="true">↗</span>
+						</a>
+					</div>
+
+					<div class="mt-8 grid gap-6 md:grid-cols-2">
+						<!-- Windows Card -->
+						<div
+							class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/80"
+						>
+							<div>
+								<div class="flex items-center justify-between">
+									<div class="flex items-center gap-2.5">
+										<svg class="h-5 w-5 fill-current text-sky-500" viewBox="0 0 24 24" aria-hidden="true">
+											<path d="M3 5.55 10.35 4.5v7.1H3V5.55Zm0 12.9 7.35 1.05v-7.05H3v6Zm8.25 1.18L21 21v-8.55h-9.75v7.18Zm0-15.26v7.23H21V3l-9.75 1.37Z"></path>
+										</svg>
+										<h3 class="text-lg font-bold">Windows</h3>
+									</div>
+									<span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+										>Windows 10 / 11 (64-bit)</span
+									>
+								</div>
+								<p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+									Includes WebView2 integration, Windows Hello / PIN Machine Lock for Key Vault, and system tray hotkey.
+								</p>
+							</div>
+
+							<div class="mt-6 flex flex-col gap-2.5">
+								<a
+									href={downloads.winExe}
+									data-dl-win-exe
+									class="flex items-center justify-between rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-500"
+								>
+									<span>NSIS Setup Installer (Recommended)</span>
+									<span class="rounded bg-emerald-700/60 px-2 py-0.5 font-mono text-xs">.exe</span>
+								</a>
+								<a
+									href={downloads.winMsi}
+									data-dl-win-msi
+									class="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+								>
+									<span>Windows MSI Package</span>
+									<span class="font-mono text-xs text-slate-500 dark:text-slate-400">.msi</span>
+								</a>
+							</div>
+						</div>
+
+						<!-- macOS Card -->
+						<div
+							class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/80"
+						>
+							<div>
+								<div class="flex items-center justify-between">
+									<div class="flex items-center gap-2.5">
+										<svg class="h-5 w-5 fill-current text-slate-800 dark:text-slate-100" viewBox="0 0 24 24" aria-hidden="true">
+											<path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.54 2.83-1.34Z"></path>
+										</svg>
+										<h3 class="text-lg font-bold">macOS</h3>
+									</div>
+									<span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+										>macOS 10.15+</span
+									>
+								</div>
+								<p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+									Includes Metal GPU acceleration on Apple Silicon for offline Whisper voice dictation.
+								</p>
+							</div>
+
+							<div class="mt-6 flex flex-col gap-2.5">
+								<a
+									href={downloads.macArm64}
+									data-dl-mac-arm
+									class="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+								>
+									<span>Apple Silicon (M1 / M2 / M3 / M4)</span>
+									<span class="rounded bg-black/25 px-2 py-0.5 font-mono text-xs">aarch64.dmg</span>
+								</a>
+								<a
+									href={downloads.macX64}
+									data-dl-mac-x64
+									class="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+								>
+									<span>Intel Mac</span>
+									<span class="font-mono text-xs text-slate-500 dark:text-slate-400">x64.dmg</span>
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Open-Source Community, Stars & Contributors -->
+			<section id="community" class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+				<div class="mx-auto max-w-2xl text-center">
+					<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Built in the open</h2>
+					<p class="mt-3 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+						DevTask~ is free, open-source software. Star the repository, report issues, or ship a pull request.
+					</p>
+				</div>
+
+				<!-- Live GitHub Stats -->
+				<div class="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+					<a
+						href={`${GITHUB_REPO_URL}/stargazers`}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="rounded-2xl border border-slate-200 bg-white p-4 text-center transition hover:border-emerald-500/50 dark:border-slate-800 dark:bg-slate-900/60"
+					>
+						<div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400" data-gh-stars>
+							{stars}
+						</div>
+						<div class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">GitHub Stars</div>
+					</a>
+					<a
+						href={`${GITHUB_REPO_URL}/network/members`}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="rounded-2xl border border-slate-200 bg-white p-4 text-center transition hover:border-emerald-500/50 dark:border-slate-800 dark:bg-slate-900/60"
+					>
+						<div class="text-2xl font-extrabold text-slate-900 dark:text-white" data-gh-forks>
+							{forks}
+						</div>
+						<div class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Forks</div>
+					</a>
+					<a
+						href={GITHUB_RELEASES_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="rounded-2xl border border-slate-200 bg-white p-4 text-center transition hover:border-emerald-500/50 dark:border-slate-800 dark:bg-slate-900/60"
+					>
+						<div class="text-2xl font-extrabold text-slate-900 dark:text-white" data-gh-version>
+							v{downloads.version}
+						</div>
+						<div class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Latest Release</div>
+					</a>
+					<a
+						href="/contributing/setup/"
+						class="rounded-2xl border border-slate-200 bg-white p-4 text-center transition hover:border-emerald-500/50 dark:border-slate-800 dark:bg-slate-900/60"
+					>
+						<div class="text-2xl font-extrabold text-slate-900 dark:text-white" data-gh-contrib-count>
+							{contributors.length}
+						</div>
+						<div class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Contributors</div>
+					</a>
+				</div>
+
+				<!-- Contributors Wall -->
+				<div class="mx-auto mt-12 max-w-4xl">
+					<h3 class="text-center text-sm font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+						Contributors
+					</h3>
+					<div
+						id="contributors-grid"
+						class="mt-5 flex flex-wrap items-center justify-center gap-3"
+					>
+						{
+							contributors.map((c) => (
+								<a
+									href={c.htmlUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="flex items-center gap-2.5 rounded-full border border-slate-200 bg-white py-1.5 pr-4 pl-1.5 text-xs font-semibold shadow-2xs transition hover:border-emerald-500/50 hover:bg-emerald-500/5 dark:border-slate-800 dark:bg-slate-900/80"
+								>
+									<img
+										src={c.avatarUrl}
+										alt={c.login}
+										class="h-7 w-7 rounded-full object-cover"
+										loading="lazy"
+									/>
+									<span>@{c.login}</span>
+									<span class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+										{c.contributions} {c.contributions === 1 ? 'commit' : 'commits'}
+									</span>
+								</a>
+							))
+						}
+					</div>
+				</div>
+
+				<!-- Quick Contribute Box -->
+				<div
+					class="mx-auto mt-14 max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900/70"
+				>
+					<div class="grid items-center gap-6 md:grid-cols-2">
+						<div>
+							<span
+								class="inline-block rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+							>
+								Contribute
+							</span>
+							<h3 class="mt-3 text-xl font-bold">Hack on DevTask~ locally</h3>
+							<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+								Feature-sliced React 19 + TypeScript frontend and clean Rust services/commands backend. Read our
+								setup and architecture guides to ship your first PR.
+							</p>
+							<div class="mt-5 flex flex-wrap gap-3">
+								<a
+									href="/contributing/setup/"
+									class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500"
+								>
+									<span>Contributing Guide</span>
+									<span aria-hidden="true">→</span>
+								</a>
+								<a
+									href="/contributing/architecture/"
+									class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+								>
+									<span>Architecture Map</span>
+								</a>
+							</div>
+						</div>
+
+						<div class="overflow-x-auto rounded-xl border border-slate-800 bg-[#0b101b] p-4 font-mono text-xs text-slate-200">
+							<div class="mb-2 text-[11px] text-slate-500"># Clone &amp; launch in dev mode</div>
+							<pre class="leading-relaxed"><code>git clone https://github.com/{GITHUB_REPO}.git
+cd dev-task
+pnpm install
+pnpm tauri dev</code></pre>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<!-- Footer -->
+		<footer class="border-t border-slate-200/80 py-10 text-xs text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+			<div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+				<div class="flex items-center gap-2">
+					<img src={appLogo.src} alt="DevTask~" class="h-5 w-5 rounded" />
+					<span class="font-semibold text-slate-700 dark:text-slate-200">DevTask~</span>
+					<span>• Open-source developer workspace</span>
+				</div>
+				<div class="flex flex-wrap items-center gap-5">
+					<a href="/guides/getting-started/" class="hover:text-emerald-500">Guides</a>
+					<a href="/contributing/setup/" class="hover:text-emerald-500">Contributing</a>
+					<a href="/releases/changelog/" class="hover:text-emerald-500">Changelog</a>
+					<a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" class="hover:text-emerald-500"
+						>GitHub</a
+					>
+					<a
+						href={`${GITHUB_REPO_URL}/issues`}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="hover:text-emerald-500">Issues</a
+					>
+				</div>
+			</div>
+		</footer>
+
+		<!-- Client-side theme toggle, OS detection, and live GitHub hydration -->
+		<script is:inline define:vars={{ GITHUB_REPO }}>
+			(() => {
+				// 1. Theme toggle synced with Starlight docs
+				const toggle = document.getElementById('theme-toggle');
+				toggle?.addEventListener('click', () => {
+					const isDark = document.documentElement.classList.toggle('dark');
+					const next = isDark ? 'dark' : 'light';
+					document.documentElement.dataset.theme = next;
+					localStorage.setItem('starlight-theme', next);
+				});
+
+				// 2. OS detection for primary Download CTA
+				const primaryBtn = document.getElementById('primary-download-btn');
+				const primaryLabel = document.getElementById('primary-download-label');
+				const ua = navigator.userAgent.toLowerCase();
+				const isMac = ua.includes('mac os') || ua.includes('macintosh');
+
+				const applyPrimaryOsButton = () => {
+					if (!primaryBtn || !primaryLabel) return;
+					if (isMac) {
+						const macUrl = primaryBtn.getAttribute('data-mac-arm');
+						if (macUrl) primaryBtn.setAttribute('href', macUrl);
+						primaryLabel.textContent = 'Download for macOS (.dmg)';
+					} else {
+						const winUrl = primaryBtn.getAttribute('data-win-exe');
+						if (winUrl) primaryBtn.setAttribute('href', winUrl);
+						primaryLabel.textContent = 'Download for Windows (.exe)';
+					}
+				};
+				applyPrimaryOsButton();
+
+				// 3. Live GitHub stars, forks, latest release assets, and contributors
+				const hydrateFromGithub = async () => {
+					try {
+						const [repoRes, relRes, contribRes] = await Promise.all([
+							fetch(`https://api.github.com/repos/${GITHUB_REPO}`),
+							fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`),
+							fetch(`https://api.github.com/repos/${GITHUB_REPO}/contributors?per_page=30`),
+						]);
+
+						if (repoRes.ok) {
+							const repo = await repoRes.json();
+							if (typeof repo.stargazers_count === 'number') {
+								document.querySelectorAll('[data-gh-stars]').forEach((el) => {
+									el.textContent = String(repo.stargazers_count);
+								});
+							}
+							if (typeof repo.forks_count === 'number') {
+								document.querySelectorAll('[data-gh-forks]').forEach((el) => {
+									el.textContent = String(repo.forks_count);
+								});
+							}
+						}
+
+						if (relRes.ok) {
+							const rel = await relRes.json();
+							if (typeof rel.tag_name === 'string') {
+								const tag = rel.tag_name.startsWith('v') ? rel.tag_name : `v${rel.tag_name}`;
+								document.querySelectorAll('[data-gh-version]').forEach((el) => {
+									el.textContent = tag;
+								});
+							}
+							if (typeof rel.html_url === 'string') {
+								document.querySelectorAll('[data-gh-release-url]').forEach((el) => {
+									el.setAttribute('href', rel.html_url);
+								});
+							}
+							if (Array.isArray(rel.assets)) {
+								const findUrl = (fn) => rel.assets.find((a) => a && typeof a.name === 'string' && fn(a.name))?.browser_download_url;
+								const exe = findUrl((n) => n.endsWith('-setup.exe') || n.endsWith('.exe'));
+								const msi = findUrl((n) => n.endsWith('.msi'));
+								const arm = findUrl((n) => n.endsWith('aarch64.dmg'));
+								const x64 = findUrl((n) => n.endsWith('_x64.dmg') && !n.endsWith('aarch64.dmg'));
+
+								if (exe) {
+									document.querySelectorAll('[data-dl-win-exe]').forEach((el) => el.setAttribute('href', exe));
+									primaryBtn?.setAttribute('data-win-exe', exe);
+								}
+								if (msi) document.querySelectorAll('[data-dl-win-msi]').forEach((el) => el.setAttribute('href', msi));
+								if (arm) {
+									document.querySelectorAll('[data-dl-mac-arm]').forEach((el) => el.setAttribute('href', arm));
+									primaryBtn?.setAttribute('data-mac-arm', arm);
+								}
+								if (x64) document.querySelectorAll('[data-dl-mac-x64]').forEach((el) => el.setAttribute('href', x64));
+								applyPrimaryOsButton();
+							}
+						}
+
+						if (contribRes.ok) {
+							const list = await contribRes.json();
+							if (Array.isArray(list)) {
+								const humans = list.filter((c) => c && typeof c.login === 'string' && c.type !== 'Bot');
+								if (humans.length > 0) {
+									document.querySelectorAll('[data-gh-contrib-count]').forEach((el) => {
+										el.textContent = String(humans.length);
+									});
+									const grid = document.getElementById('contributors-grid');
+									if (grid) {
+										grid.replaceChildren(
+											...humans.map((c) => {
+												const a = document.createElement('a');
+												a.href = c.html_url;
+												a.target = '_blank';
+												a.rel = 'noopener noreferrer';
+												a.className =
+													'flex items-center gap-2.5 rounded-full border border-slate-200 bg-white py-1.5 pr-4 pl-1.5 text-xs font-semibold shadow-2xs transition hover:border-emerald-500/50 hover:bg-emerald-500/5 dark:border-slate-800 dark:bg-slate-900/80';
+
+												const img = document.createElement('img');
+												img.src = c.avatar_url;
+												img.alt = c.login;
+												img.loading = 'lazy';
+												img.className = 'h-7 w-7 rounded-full object-cover';
+
+												const name = document.createElement('span');
+												name.textContent = `@${c.login}`;
+
+												const badge = document.createElement('span');
+												badge.className =
+													'rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300';
+												badge.textContent = `${c.contributions} ${c.contributions === 1 ? 'commit' : 'commits'}`;
+
+												a.append(img, name, badge);
+												return a;
+											}),
+										);
+									}
+								}
+							}
+						}
+					} catch {
+						// Keep build-time fallback values silently
+					}
+				};
+
+				hydrateFromGithub();
+			})();
+		</script>
+	</body>
+</html>

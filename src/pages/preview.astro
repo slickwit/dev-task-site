@@ -1,0 +1,99 @@
+---
+import '../styles/landing.css';
+import appLogo from '../assets/app-logo.png';
+---
+
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<title>Live Web Preview — DevTask~</title>
+		<meta
+			name="description"
+			content="Try DevTask~ directly in your browser. Note that native desktop features like Key Vault, offline Whisper voice dictation, and global hotkeys require the desktop app."
+		/>
+		<script is:inline>
+			(() => {
+				const stored = localStorage.getItem('starlight-theme');
+				const theme = stored === 'light' ? 'light' : 'dark';
+				document.documentElement.classList.toggle('dark', theme === 'dark');
+				document.documentElement.dataset.theme = theme;
+			})();
+		</script>
+	</head>
+
+	<body class="flex h-screen w-screen flex-col overflow-hidden bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100">
+		<!-- Compact Top Bar -->
+		<header class="flex h-12 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-[#0b101b]">
+			<div class="flex items-center gap-3">
+				<a href="/" class="flex items-center gap-2 text-sm font-bold tracking-tight">
+					<img src={appLogo.src} alt="DevTask~" class="h-6 w-6 rounded-md" />
+					<span>DevTask~</span>
+				</a>
+				<span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+					Interactive Web Preview
+				</span>
+			</div>
+
+			<div class="flex items-center gap-2.5 text-xs">
+				<a
+					href="/"
+					class="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+				>
+					← Back to Site
+				</a>
+				<a
+					href="/#downloads"
+					class="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white transition hover:bg-emerald-500"
+				>
+					Download Desktop App
+				</a>
+			</div>
+		</header>
+
+		<!-- Web Preview Limitations Notice -->
+		<div
+			id="web-notice"
+			class="flex shrink-0 items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-900 dark:text-amber-200"
+		>
+			<div class="flex items-center gap-2 leading-snug">
+				<span class="shrink-0 font-bold">Note:</span>
+				<span>
+					You are running <strong>DevTask~</strong> in web preview mode (notes save locally in your browser's
+					<code>localStorage</code>). Some native Rust/Tauri desktop features — including the
+					<strong>Encrypted Key Vault</strong>, <strong>Offline Whisper Voice</strong>,
+					<strong>Global Hotkeys &amp; System Tray</strong>, and <strong>Background Clipboard Watcher</strong> — are only available in the
+					<a href="/#downloads" class="font-semibold underline underline-offset-2 hover:text-emerald-600 dark:hover:text-emerald-300">
+						desktop app
+					</a>.
+				</span>
+			</div>
+			<button
+				id="dismiss-notice"
+				type="button"
+				class="shrink-0 rounded px-2 py-0.5 text-[11px] font-medium transition hover:bg-amber-500/20"
+				aria-label="Dismiss notice"
+			>
+				Dismiss
+			</button>
+		</div>
+
+		<!-- Embedded Live App -->
+		<main class="relative min-h-0 flex-1 bg-slate-950">
+			<iframe
+				src="/app-preview/index.html"
+				title="DevTask~ Live Web Preview"
+				class="h-full w-full border-0"
+				allow="clipboard-read; clipboard-write"
+			></iframe>
+		</main>
+
+		<script is:inline>
+			document.getElementById('dismiss-notice')?.addEventListener('click', () => {
+				document.getElementById('web-notice')?.remove();
+			});
+		</script>
+	</body>
+</html>

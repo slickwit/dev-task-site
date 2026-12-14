@@ -232,17 +232,75 @@ const features = [
 					</a>
 				</div>
 
-				<!-- App Screenshot Frame -->
-				<div class="mx-auto mt-14 max-w-5xl">
+				<!-- App Interactive Preview / Screenshot Frame -->
+				<div class="mx-auto mt-14 max-w-5xl text-left">
 					<div
-						class="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-900/95 p-2 shadow-2xl shadow-emerald-950/20 dark:border-slate-800"
+						class="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-900/95 shadow-2xl shadow-emerald-950/20 dark:border-slate-800"
 					>
-						<img
-							src="/example.png"
-							alt="DevTask~ Desktop Workspace Preview"
-							class="w-full rounded-xl border border-slate-800/80"
-							loading="eager"
-						/>
+						<!-- Window Chrome + Mode Toggle -->
+						<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0b101b] px-4 py-2.5">
+							<div class="flex items-center gap-2">
+								<span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+								<span class="h-2.5 w-2.5 rounded-full bg-amber-500/80"></span>
+								<span class="h-2.5 w-2.5 rounded-full bg-emerald-500/80"></span>
+								<span class="ml-2 text-xs font-medium text-slate-400">DevTask~ Workspace</span>
+							</div>
+
+							<div class="flex items-center gap-2">
+								<div class="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5 text-xs">
+									<button
+										id="hero-tab-live"
+										type="button"
+										class="rounded-md bg-emerald-600 px-2.5 py-1 font-semibold text-white transition"
+									>
+										Live Web Preview
+									</button>
+									<button
+										id="hero-tab-shot"
+										type="button"
+										class="rounded-md px-2.5 py-1 font-medium text-slate-400 transition hover:text-white"
+									>
+										Screenshot
+									</button>
+								</div>
+								<a
+									href="/preview/"
+									class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-white"
+								>
+									Fullscreen ↗
+								</a>
+							</div>
+						</div>
+
+						<!-- Subtle Web Limitations Notice -->
+						<div
+							id="hero-preview-notice"
+							class="border-b border-amber-500/20 bg-amber-500/10 px-4 py-1.5 text-[11px] text-amber-200"
+						>
+							<strong>Web Preview:</strong> Try notes, Markdown, code blocks, snippets &amp; diff right here. Native features (Encrypted Key Vault, Offline Whisper Voice, Global Hotkeys &amp; Clipboard Watcher) require the
+							<a href="#downloads" class="font-semibold underline underline-offset-2 hover:text-emerald-300">desktop app</a>.
+						</div>
+
+						<!-- Live Interactive Iframe -->
+						<div id="hero-panel-live" class="h-[580px] w-full bg-slate-950">
+							<iframe
+								src="/app-preview/index.html"
+								title="DevTask~ Interactive Web Preview"
+								class="h-full w-full border-0"
+								loading="lazy"
+								allow="clipboard-read; clipboard-write"
+							></iframe>
+						</div>
+
+						<!-- Static Screenshot Panel -->
+						<div id="hero-panel-shot" class="hidden p-2">
+							<img
+								src="/example.png"
+								alt="DevTask~ Desktop Workspace Preview"
+								class="w-full rounded-xl border border-slate-800/80"
+								loading="lazy"
+							/>
+						</div>
 					</div>
 				</div>
 			</section>
@@ -558,6 +616,30 @@ pnpm tauri dev</code></pre>
 					document.documentElement.dataset.theme = next;
 					localStorage.setItem('starlight-theme', next);
 				});
+
+				// 1b. Hero Live Preview / Screenshot toggle
+				const tabLive = document.getElementById('hero-tab-live');
+				const tabShot = document.getElementById('hero-tab-shot');
+				const panelLive = document.getElementById('hero-panel-live');
+				const panelShot = document.getElementById('hero-panel-shot');
+				const previewNotice = document.getElementById('hero-preview-notice');
+
+				const setHeroMode = (mode) => {
+					const isLive = mode === 'live';
+					panelLive?.classList.toggle('hidden', !isLive);
+					previewNotice?.classList.toggle('hidden', !isLive);
+					panelShot?.classList.toggle('hidden', isLive);
+					if (tabLive && tabShot) {
+						tabLive.className = isLive
+							? 'rounded-md bg-emerald-600 px-2.5 py-1 font-semibold text-white transition'
+							: 'rounded-md px-2.5 py-1 font-medium text-slate-400 transition hover:text-white';
+						tabShot.className = !isLive
+							? 'rounded-md bg-emerald-600 px-2.5 py-1 font-semibold text-white transition'
+							: 'rounded-md px-2.5 py-1 font-medium text-slate-400 transition hover:text-white';
+					}
+				};
+				tabLive?.addEventListener('click', () => setHeroMode('live'));
+				tabShot?.addEventListener('click', () => setHeroMode('shot'));
 
 				// 2. OS detection for primary Download CTA
 				const primaryBtn = document.getElementById('primary-download-btn');

@@ -55,7 +55,7 @@ import { GITHUB_REPO_URL } from '../lib/github';
 				<section class="space-y-2">
 					<h2 class="text-lg font-bold text-slate-900 dark:text-white">1. Summary: No Data Collection</h2>
 					<p>
-						<strong>DevTask~</strong> is a local-first, open-source desktop application. This program will
+						<strong>DevTask~</strong> is a local-first, open-source desktop application. This program will{' '}
 						<strong>not</strong> transfer any personal information, notes, todos, code snippets, clipboard entries,
 						or Key Vault files to the author or any third-party analytics service unless explicitly initiated by
 						the user as described below.
@@ -71,7 +71,7 @@ import { GITHUB_REPO_URL } from '../lib/github';
 							online web preview).
 						</li>
 						<li>
-							<strong>Encrypted Notes &amp; Key Vault:</strong> Protected locally using native Rust
+							<strong>Encrypted Notes &amp; Key Vault:</strong> Protected locally using native Rust{' '}
 							<strong>Argon2id + AES-256-GCM</strong> encryption. Passwords and decrypted secrets never leave your
 							machine. When Machine Lock mode is enabled on Windows, the vault master key is stored in your local OS
 							Credential Store (<code>keyring</code>).
@@ -109,7 +109,7 @@ import { GITHUB_REPO_URL } from '../lib/github';
 				<section class="space-y-2">
 					<h2 class="text-lg font-bold text-slate-900 dark:text-white">4. Code Signing &amp; Software Integrity</h2>
 					<p>
-						Official Windows binaries are built reproducibly via public GitHub Actions workflows from the
+						Official binaries are built reproducibly via public GitHub Actions workflows from the{' '}
 						<a
 							href={GITHUB_REPO_URL}
 							target="_blank"
@@ -117,8 +117,10 @@ import { GITHUB_REPO_URL } from '../lib/github';
 							class="font-semibold text-emerald-600 underline underline-offset-2 dark:text-emerald-400"
 						>
 							slickwit/dev-task
-						</a>
-						repository. Free code signing is provided by
+						</a>{' '}
+						repository.
+						{/* Uncomment once SignPath Foundation code signing is approved:
+						{' '}Free code signing is provided by{' '}
 						<a
 							href="https://signpath.io/"
 							target="_blank"
@@ -126,7 +128,7 @@ import { GITHUB_REPO_URL } from '../lib/github';
 							class="font-semibold text-emerald-600 underline underline-offset-2 dark:text-emerald-400"
 						>
 							SignPath.io
-						</a>, certificate by
+						</a>, certificate by{' '}
 						<a
 							href="https://signpath.org/"
 							target="_blank"
@@ -135,6 +137,7 @@ import { GITHUB_REPO_URL } from '../lib/github';
 						>
 							SignPath Foundation
 						</a>.
+						*/}
 					</p>
 				</section>
 
@@ -142,7 +145,7 @@ import { GITHUB_REPO_URL } from '../lib/github';
 					<h2 class="text-lg font-bold text-slate-900 dark:text-white">5. Contact &amp; Open-Source Verification</h2>
 					<p>
 						Because DevTask~ is 100% open source, anyone can audit the full source code and build scripts on GitHub.
-						If you have privacy or security questions, please open an issue at
+						If you have privacy or security questions, please open an issue at{' '}
 						<a
 							href={`${GITHUB_REPO_URL}/issues`}
 							target="_blank"
